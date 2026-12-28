@@ -1,0 +1,47 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql-db:3306/payment_merchant_system?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  data:
+    redis:
+      host: redis          # Important: Use service name as hostname
+      port: 6379
+
+server:
+  port: 8080             # Internal port inside container
+  external:
+    port: 8084
+
+#EUREKA RELATED
+#spring:
+  application:
+    name: notification-service          # Make sure this is NOT commented
+
+eureka:
+  instance:
+    # Use hostname (Docker service name) instead of localhost for internal calls
+    hostname: ${spring.application.name}     # ← Important change
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+
+    # Only these two are needed for dashboard links
+    home-page-url: http://localhost:${server.external.port:8080}/
+    status-page-url: http://localhost:${server.external.port:8080}/actuator/info
+    health-check-url: http://localhost:${server.external.port:8080}/actuator/health
+
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5     # Faster refresh in Docker

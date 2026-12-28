@@ -1,0 +1,54 @@
+server:
+  port: 8081      # ← This forces the service to run ONLY on port mentioned
+
+# Optional but useful settings
+spring:
+  application:
+    name: user-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  security:
+    user:
+      name: ""      # Disable default user
+      password: ""
+
+# If you have other configs
+user-service:
+  url: http://localhost:8081
+
+# secret key for jwt token
+jwt:
+  secret: "PaymentWalletSystemStrongSecretKeyAtLeast64CharsLongAndRandomWithoutUnderScore"
+
+#User Service URL (used when running locally without Eureka)
+wallet-service:
+  url: http://localhost:8081
+
+# ====================== ACTUATOR CONFIG ======================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info,circuitbreakers,retries"   # Only useful and safe endpoints
+  endpoint:
+    health:
+      show-details: always           # Change to 'when-authorized' in production
+    info:
+      access: unrestricted
+    circuitbreakers:
+      enabled: true
+    retries:
+      enabled: true
+
+#Health Check: http://localhost:8081/actuator/health
+#Circuit Breakers: http://localhost:8081/actuator/circuitbreakers
+#Retries: http://localhost:8081/actuator/retries
+#Info: http://localhost:8081/actuator/info
+
+info:
+  app:
+    name: ${spring.application.name}
+    spring-boot-version: ${spring-boot.version}
+    java-version: ${java.version}
+    description: Payment Merchant System - Microservices Architecture
+    author: Mavishnu KJ
